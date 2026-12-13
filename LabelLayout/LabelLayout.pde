@@ -24,7 +24,7 @@
  * - Printer sheets go into the brother print face down
  */
 
-String YEAR = "2025";
+String YEAR = "2026";
 float DOTS_PER_MM = 12;
 float A4_W_MM = 210;
 float A4_H_MM = 297;
