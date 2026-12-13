@@ -1,6 +1,5 @@
 *.DS_Store
-/LabelLayout/keep
-/LabelLayout/save
+/LabelLayout/output
 *.tsv
 *.tiff
 *.csv

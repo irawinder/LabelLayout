@@ -20,19 +20,20 @@ linter.
   `processing-java --sketch="$PWD/LabelLayout" --run` runs it headless-ish.
 - The sketch folder must stay named `LabelLayout` to match the `.pde` file.
 - Verify changes by running the sketch and looking at the TIFFs in
-  `LabelLayout/save/<YEAR>/`; there is no other check.
+  `LabelLayout/output/<YEAR>/`; there is no other check.
 
 ## Yearly workflow
 
 `README.md` has the full yearly steps: set `String YEAR`, add
-`address/<YEAR>/` inputs, run, move good sheets from `save/` to `keep/`,
-resize in Photoshop, print. Keep it up to date when the workflow changes.
+`address/<YEAR>/` inputs, run (sheets go to `output/<YEAR>/`, overwriting
+that year's previous run), print. Keep it up to date when the workflow
+changes.
 
 Points that matter when editing code:
 - Address files are read with `loadTable()` without the `"header"` option, so
   every row becomes a label; the exports must have no header row.
 - All address data and outputs are gitignored (`*.csv`, `*.tsv`, `*.tiff`,
-  `save/`, `keep/`). They hold real people's home addresses: don't print them,
+  `output/`). They hold real people's home addresses: don't print them,
   commit them, or send them anywhere.
 
 ## How the sketch is laid out
@@ -49,8 +50,11 @@ Points that matter when editing code:
 - `setup()` runs three passes, each the same pattern: white background,
   translate to the sheet margin, loop columns then rows (so labels fill
   column-major, top to bottom), translate into each label cell, draw text,
-  then `save()` one TIFF per page. The foreign and Japan passes loop pages
-  with `addressCounter`/`sheetCounter` until the table is exhausted.
+  then `saveSheet()` one TIFF per page (`save()` plus a `sips` call that
+  stamps `DOTS_PER_MM * 25.4` dpi; without it the TIFF is 1 dpi and prints at
+  the wrong scale, which is why this is macOS-only). The foreign and Japan
+  passes loop pages with `addressCounter`/`sheetCounter` until the table is
+  exhausted.
 - Column order is positional (`getString(row, index)`), so it is coupled to
   the spreadsheet export:
   - family: name1, name2, building, street, city, country

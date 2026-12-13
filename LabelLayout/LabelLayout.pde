@@ -13,15 +13,15 @@
  * 
  * 2. Run & Process
  * 
- * - New sheets are saved in the "save" folder. These are overridden each time.
- * - When a sheet is ready to "keep," move it into the "keep" folder
- * - Open each sheet in photoshop and set the images size to be 210mm x 297mm with 120 dots per cm.
- *   - This is an important step to make sure the printing is scaled correctly
+ * - New sheets are saved in the "output/<YEAR>" folder. These are overwritten each time.
+ * - Each sheet's print resolution is set automatically with macOS "sips" (120 dots per cm),
+ *   so it prints at exactly 210mm x 297mm. No Photoshop step needed.
  *
  * 3. Printing
  *
  * - Make sure paper size is A4, and scale is 100%.
- * - Printer sheets go into the brother print face down
+ * - Label sheets go in the Brother printer's main front tray, face down,
+ *   top of the page toward the printer (bottom edge facing you)
  */
 
 String YEAR = "2026";
@@ -118,7 +118,7 @@ void setup() {
     }
   }
   
-  save("save/" + YEAR + "/Winder_Address.tiff");
+  saveSheet("output/" + YEAR + "/Winder_Address.tiff");
   popMatrix();
   
   
@@ -186,7 +186,7 @@ void setup() {
       }
     }
     
-    save("save/" + YEAR + "/Addresses_Foreign_" + sheetCounter + ".tiff");
+    saveSheet("output/" + YEAR + "/Addresses_Foreign_" + sheetCounter + ".tiff");
     sheetCounter++;
     popMatrix();
     
@@ -264,13 +264,34 @@ void setup() {
       }
     }
     
-    save("save/" + YEAR + "/Addresses_Japan_" + sheetCounter + ".tiff");
+    saveSheet("output/" + YEAR + "/Addresses_Japan_" + sheetCounter + ".tiff");
     sheetCounter++;
     popMatrix();
     
     if (addressCounter >= japanAddresses.getRowCount()) {
       finished = true;
     }
+  }
+}
+
+/**
+ * Save the canvas as a TIFF, then embed its print resolution with macOS "sips"
+ * so it prints at true A4 size (DOTS_PER_MM * 25.4 dots per inch; 304.8 at 12/mm).
+ * Processing's save() alone writes 1 dpi, which prints at the wrong scale.
+ */
+void saveSheet(String path) {
+  save(path);
+  String dpi = nf(DOTS_PER_MM * 25.4, 0, 1);
+  try {
+    Process p = new ProcessBuilder("sips", "-s", "dpiWidth", dpi, "-s", "dpiHeight", dpi, sketchPath(path))
+      .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+      .redirectError(ProcessBuilder.Redirect.INHERIT)
+      .start();
+    if (p.waitFor() != 0) {
+      println("WARNING: sips failed for " + path + "; set the print resolution by hand before printing.");
+    }
+  } catch (Exception e) {
+    println("WARNING: could not run sips for " + path + " (" + e + "); set the print resolution by hand before printing.");
   }
 }
 
