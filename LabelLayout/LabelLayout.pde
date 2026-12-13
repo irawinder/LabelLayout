@@ -24,6 +24,7 @@
  * - Printer sheets go into the brother print face down
  */
 
+String YEAR = "2025";
 float DOTS_PER_MM = 12;
 float A4_W_MM = 210;
 float A4_H_MM = 297;
@@ -58,9 +59,9 @@ void setup() {
   sheet_72212.nameFont = loadFont("HannotateSC-W5-60.vlw");
   sheet_72212.addressFont = loadFont("HannotateSC-W5-48.vlw");
   
-  familyAddress = loadTable("address/winder_family.tsv");
-  foreignAddresses = loadTable("address/foreign.csv");
-  japanAddresses = loadTable("address/japan.csv");
+  familyAddress = loadTable("address/" + YEAR + "/winder_family.tsv");
+  foreignAddresses = loadTable("address/" + YEAR + "/foreign.csv");
+  japanAddresses = loadTable("address/" + YEAR + "/japan.csv");
   
   // Need to calculate dots manually ...
   size(2520, 3564);
@@ -94,29 +95,30 @@ void setup() {
       //stroke(200); noFill();
       //rect(0, 0, sheet.labelW(), sheet.labelH());
       
-      int labelMargin = (int) sheet.labelMargin(0.1);
-      translate(labelMargin, labelMargin);
+      int labelMargin = (int) sheet.labelMargin(0.08);
+      translate(2 * labelMargin, labelMargin);
       
       // Address
-      String name = familyAddress.getString(0, 0);
-      String building = familyAddress.getString(0, 1);
-      String street = familyAddress.getString(0, 2);
-      String city = familyAddress.getString(0, 3);
-      String country = familyAddress.getString(0, 4);
+      String name1 = familyAddress.getString(0, 0);
+      String name2 = familyAddress.getString(0, 1);
+      String building = familyAddress.getString(0, 2);
+      String street = familyAddress.getString(0, 3);
+      String city = familyAddress.getString(0, 4);
+      String country = familyAddress.getString(0, 5);
       
       fill(0); noStroke();
       
       textFont(sheet.nameFont);
-      text(name, 0, 0);
+      text(name1, 0, 0);
       
       textFont(sheet.addressFont);
-      text(building + "\n" + street + "\n" + city + "\n" + country, 0, DOTS_PER_MM * 5);
+      text(name2 + "\n\n" + building + "\n" + street + "\n" + city + ", " + country, 0, DOTS_PER_MM * 5);
       
       popMatrix();
     }
   }
   
-  save("save/2024_Winder_Address.tiff");
+  save("save/" + YEAR + "/Winder_Address.tiff");
   popMatrix();
   
   
@@ -184,7 +186,7 @@ void setup() {
       }
     }
     
-    save("save/2024_Addresses_Foreign_" + sheetCounter + ".tiff");
+    save("save/" + YEAR + "/Addresses_Foreign_" + sheetCounter + ".tiff");
     sheetCounter++;
     popMatrix();
     
@@ -217,7 +219,14 @@ void setup() {
       for (int v=0; v<sheet.ROWS; v++) {
         
         if (addressCounter < japanAddresses.getRowCount()) {
-        
+          
+          // Address
+          String postcode = japanAddresses.getString(addressCounter, 0);
+          String address = japanAddresses.getString(addressCounter, 1);
+          String building = japanAddresses.getString(addressCounter, 2);
+          String name1 = japanAddresses.getString(addressCounter, 3);
+          String name2 = japanAddresses.getString(addressCounter, 4);
+          
           pushMatrix();
           int dU = (int)(u*(sheet.labelW() + sheet.gapW()));
           int dV = (int)(v*(sheet.labelH() + sheet.gapH()));
@@ -227,13 +236,11 @@ void setup() {
           //stroke(200); noFill();
           //rect(0, 0, sheet.labelW(), sheet.labelH());
           
-          translate((int) sheet.labelMargin(0.1), (int) sheet.labelMargin(0.1));
-          
-          // Address
-          String postcode = japanAddresses.getString(addressCounter, 0);
-          String address = japanAddresses.getString(addressCounter, 1);
-          String building = japanAddresses.getString(addressCounter, 2);
-          String name = japanAddresses.getString(addressCounter, 3);
+          boolean vAdjust = !name2.equals("");
+          float ratio = 0.1;
+          if (vAdjust) ratio = 0.08;
+            
+          translate((int) sheet.labelMargin(ratio), (int) sheet.labelMargin(ratio));
           
           addressCounter++;
           
@@ -246,7 +253,7 @@ void setup() {
           text(address + "\n" + building, DOTS_PER_MM * 4, DOTS_PER_MM * 10);
           
           textFont(sheet.nameFont);
-          text(name, DOTS_PER_MM * 4, DOTS_PER_MM * 22);
+          text(name1 + "\n" + name2, DOTS_PER_MM * 4, DOTS_PER_MM * 22);
           
           popMatrix();
           
@@ -257,7 +264,7 @@ void setup() {
       }
     }
     
-    save("save/2024_Addresses_Japan_" + sheetCounter + ".tiff");
+    save("save/" + YEAR + "/Addresses_Japan_" + sheetCounter + ".tiff");
     sheetCounter++;
     popMatrix();
     
