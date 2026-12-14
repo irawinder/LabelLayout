@@ -27,8 +27,11 @@ There is no build system, no tests and no linter.
     processing.mode.java.Commander --sketch="$SKETCH" --output=<scratch build dir> --force --run
   ```
 
-  It compiles, opens the sketch window briefly, prints `Finished.` and exits 0
-  (a few minutes at most). Use a scratch build dir outside the repo.
+  It compiles, opens the sketch window, writes the sheets within about a
+  minute, and usually prints `Finished.` and exits 0. Sometimes the window
+  stays open after the sheets are written: check the TIFF timestamps, then
+  stop the two `java` processes this command started (the Commander and the
+  sketch, which runs with `-agentlib:jdwp`) by PID. Use a scratch build dir outside the repo.
 - The sketch folder must stay named `LabelLayout` to match the `.pde` file.
 - Verify changes by running the sketch and looking at the TIFFs in
   `LabelLayout/output/<YEAR>/`; there is no other check. To look at a sheet,
@@ -79,7 +82,9 @@ Points that matter when editing code:
   pass treats foreign then Japan rows as one sequence (`addressCounter` runs
   over both; rows past `foreignCount` are Japan) so Japan labels continue on
   the last foreign sheet. Each cell calls `drawForeignLabel()` or
-  `drawJapanLabel()`, which set their own font and offsets. Sheets are saved
+  `drawJapanLabel()`, which set their own font and offsets and draw through
+  `fitText()`: it draws each line separately at the same positions `text()`
+  would, shrinking only lines wider than the label (minus `RIGHT_PAD_MM`). Sheets are saved
   as `Addresses_<n>.tiff`, numbered from 1.
 - Column order is positional (`getString(row, index)`), so it is coupled to
   the spreadsheet export:

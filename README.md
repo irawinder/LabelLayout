@@ -117,6 +117,10 @@ lines in the sketch, run, and print a test page on plain paper.
 - Text position within each label is set by the `translate(...)` and
   `text(...)` offsets: the return-address pass in `setup()`, and
   `drawForeignLabel()` / `drawJapanLabel()` for recipient labels.
+- Recipient label lines are drawn with `fitText()`: a line too wide for the
+  label is drawn in a smaller font so it ends at least `RIGHT_PAD_MM` (4 mm)
+  inside the label's right edge, and the Processing console prints
+  `Shrunk to fit label: ...`. Lines that fit are drawn at normal size.
 - Fonts in `data/` are made in Processing with Tools → Create Font. Japan
   labels use `Courier-48.vlw` (`japanFont`) because it includes the Japanese
   characters.

@@ -29,6 +29,9 @@
 
 String YEAR = "2026";
 float DOTS_PER_MM = 12;
+// Smallest gap kept between recipient label text and the label's right edge;
+// longer lines are shrunk to fit (see fitText).
+float RIGHT_PAD_MM = 4;
 float A4_W_MM = 210;
 float A4_H_MM = 297;
 
@@ -195,13 +198,15 @@ void drawForeignLabel(LabelSheet sheet, int row) {
   String city = foreignAddresses.getString(row, 3);
   String country = foreignAddresses.getString(row, 4);
   
-  translate((int) sheet.labelMargin(0.1), (int) sheet.labelMargin(0.1));
+  int margin = (int) sheet.labelMargin(0.1);
+  translate(margin, margin);
+  float maxW = sheet.labelW() - margin - DOTS_PER_MM * RIGHT_PAD_MM;
   
   textFont(sheet.nameFont);
-  text(name1 + "\n" + name2, 0, 0);
+  fitText(name1 + "\n" + name2, 0, 0, maxW);
   
   textFont(sheet.addressFont);
-  text(street + "\n" + city + "\n" + country, 0, DOTS_PER_MM * 15);
+  fitText(street + "\n" + city + "\n" + country, 0, DOTS_PER_MM * 15, maxW);
 }
 
 /**
@@ -217,12 +222,37 @@ void drawJapanLabel(LabelSheet sheet, int row) {
   
   // Two name lines: start a little higher so everything fits
   float ratio = name2.equals("") ? 0.1 : 0.08;
-  translate((int) sheet.labelMargin(ratio), (int) sheet.labelMargin(ratio));
+  int margin = (int) sheet.labelMargin(ratio);
+  translate(margin, margin);
+  float indent = DOTS_PER_MM * 4;
+  float maxW = sheet.labelW() - margin - DOTS_PER_MM * RIGHT_PAD_MM;
   
   textFont(japanFont);
-  text(postcode, 0, 0);
-  text(address + "\n" + building, DOTS_PER_MM * 4, DOTS_PER_MM * 10);
-  text(name1 + "\n" + name2, DOTS_PER_MM * 4, DOTS_PER_MM * 22);
+  fitText(postcode, 0, 0, maxW);
+  fitText(address + "\n" + building, indent, DOTS_PER_MM * 10, maxW - indent);
+  fitText(name1 + "\n" + name2, indent, DOTS_PER_MM * 22, maxW - indent);
+}
+
+/**
+ * Draw text (one or more lines) at x, y in the current font. Any line wider
+ * than maxW is drawn at a smaller size so it ends inside the label; lines that
+ * fit are drawn exactly as text() would draw them, at the same positions.
+ */
+void fitText(String s, float x, float y, float maxW) {
+  float size = g.textSize;
+  float leading = g.textLeading;
+  String[] lines = split(s, '\n');
+  for (int i = 0; i < lines.length; i++) {
+    textSize(size);
+    float w = textWidth(lines[i]);
+    if (w > maxW) {
+      textSize(size * maxW / w);
+      println("Shrunk to fit label: " + lines[i]);
+    }
+    text(lines[i], x, y + i * leading);
+  }
+  textSize(size);
+  textLeading(leading);
 }
 
 /**
