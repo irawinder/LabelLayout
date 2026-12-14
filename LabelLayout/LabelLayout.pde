@@ -5,11 +5,12 @@
  *
  * 1. Address Data 
  *   
- * -- When exporting CSVs from Excel, Make sure UTF8 Mode is enabled!!! --
+ * Run "python3 export_addresses.py <YEAR>" in the Contacts folder (two levels up).
+ * It writes address/<YEAR>/ from FamilyContacts.xlsx:
  *
- * winder_family.tsv - is manually typed .. update our home address as necessary
- * foreign.csv       - are non-japanese addressed exported from FamilyContacts.xlsx ("Export - Other" Tab)
- * japan.csv         - are japanese addresses exported from FamilyContacts.xlsx ("Export - Japan" Tab)
+ * winder_family.tsv - is manually typed .. copied from last year; update our home address as necessary
+ * foreign.csv       - non-Japanese addresses ("All" tab, Status = Ready)
+ * japan.csv         - Japanese addresses ("All" tab, Status = Ready)
  * 
  * 2. Run & Process
  * 
@@ -162,11 +163,7 @@ void setup() {
           String street = foreignAddresses.getString(addressCounter, 2);
           String city = foreignAddresses.getString(addressCounter, 3);
           String country = foreignAddresses.getString(addressCounter, 4);
-          
-          if(name1.equals("Kate, Isai & Esmee")) {
-            name1 = "Kate, Isaí & Esmée";
-          }
-          
+
           addressCounter++;
           
           fill(0); noStroke();

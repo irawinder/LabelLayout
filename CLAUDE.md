@@ -29,6 +29,11 @@ linter.
 that year's previous run), print. Keep it up to date when the workflow
 changes.
 
+Address inputs are generated, not hand-made: `../export_addresses.py <YEAR>`
+(in the parent `Contacts` folder, outside this repo) reads the "All" tab of
+`../FamilyContacts.xlsx` and writes `LabelLayout/address/<YEAR>/`. Fix label
+text in the spreadsheet or that script, not in the sketch.
+
 Points that matter when editing code:
 - Address files are read with `loadTable()` without the `"header"` option, so
   every row becomes a label; the exports must have no header row.
@@ -65,7 +70,5 @@ Points that matter when editing code:
   pass swaps both fonts to `Courier-48.vlw`, which is the one containing the
   Japanese glyphs (hence its ~93 MB size). A new size or font needs a new
   `.vlw` generated in the IDE.
-- One-off name fixes (e.g. restoring accents lost in export) are hard-coded
-  in the foreign loop.
 - Commented-out `rect()` blocks draw label borders; uncomment them to check
   alignment against the label stock.

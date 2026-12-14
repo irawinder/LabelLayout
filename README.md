@@ -14,8 +14,9 @@ Each sheet is saved as a TIFF sized for A4 at 12 dots per mm.
 - macOS. The sketch uses the built-in `sips` command to set each sheet's
   print resolution.
 - Processing 4 (the IDE). No libraries needed.
-- Excel, for exporting the contact list (`FamilyContacts.xlsx`, kept outside
-  this repo).
+- Python 3 with `openpyxl`, to run `export_addresses.py`, which lives with the
+  contact list (`FamilyContacts.xlsx`) in the parent `Contacts` folder,
+  outside this repo.
 
 ## Folder layout
 
@@ -43,24 +44,30 @@ String YEAR = "2026";
 
 ### 2. Add the address files
 
-Create `LabelLayout/address/<YEAR>/` with these three files. The easiest start
-is to copy last year's folder and replace the contents.
+From the `Contacts` folder (the parent of this repo), run:
 
-**Export CSVs from Excel with UTF-8 enabled** ("CSV UTF-8"), or the Japanese
-text and accented names will be garbled.
+```
+python3 export_addresses.py 2026
+```
+
+It reads the **All** tab of `FamilyContacts.xlsx` (rows with Status `Ready`)
+and writes `LabelLayout/address/<YEAR>/` with these three files. It also prints
+every line that changed since last year. See `Contacts/README.md` for how the
+spreadsheet columns map to label lines and for one-year label changes.
 
 The sketch reads columns by position and has no header-row handling: **every
-row prints as a label, so the files must not have a header row.** Empty cells
-are fine.
+row prints as a label, so the files must not have a header row.** The export
+script writes none. Empty cells are fine.
 
 | File | Source | Columns, in order |
 | --- | --- | --- |
-| `winder_family.tsv` | Typed by hand, tab-separated, one row | name line 1, name line 2, building, street, city, country |
-| `foreign.csv` | "Export - Other" tab of `FamilyContacts.xlsx` | name line 1, name line 2, street, city (with state and zip), country |
-| `japan.csv` | "Export - Japan" tab of `FamilyContacts.xlsx` | postcode, address, building, name line 1, name line 2 |
+| `winder_family.tsv` | Copied from last year by the script; edit by hand, tab-separated, one row | name line 1, name line 2, building, street, city, country |
+| `foreign.csv` | `export_addresses.py` (non-Japan rows) | name line 1, name line 2, street, city (with state and zip), country |
+| `japan.csv` | `export_addresses.py` (Japan rows) | postcode, address, building, name line 1, name line 2 |
 
 Extra columns after these are ignored. Update `winder_family.tsv` if our own
-address has changed.
+address has changed. Don't hand-export CSVs from Excel: the script keeps the
+UTF-8 encoding and accents that the Excel export can lose.
 
 ### 3. Run
 
@@ -103,5 +110,5 @@ lines in the sketch, run, and print a test page on plain paper.
 - The canvas is `size(2520, 3564)`, which is A4 at `DOTS_PER_MM = 12`. If you
   change the resolution, update `size()` by hand; the print resolution set by
   `saveSheet()` follows `DOTS_PER_MM` automatically.
-- A few name fixes (e.g. restoring accents that Excel's export drops) are
-  hard-coded in the foreign-address loop.
+- Label text comes straight from the spreadsheet; fix names there (or in
+  `export_addresses.py`'s one-year overrides), not in the sketch.
