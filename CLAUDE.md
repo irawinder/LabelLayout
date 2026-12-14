@@ -48,8 +48,8 @@ the workflow changes. A run never deletes sheets, so if it makes fewer
 `Addresses_<n>.tiff` than before, the extra higher-numbered ones are stale.
 
 Address inputs are generated, not hand-made: `../export_addresses.py <YEAR>`
-(in the parent `Contacts` folder, outside this repo) reads the "All" tab of
-`../FamilyContacts.xlsx` and writes `LabelLayout/address/<YEAR>/`. Fix label
+(in the parent folder, `Contacts/Label Printing/`, outside this repo) reads the
+"All" tab of `../../FamilyContacts.xlsx` and writes `LabelLayout/address/<YEAR>/`. Fix label
 text in the spreadsheet or that script, not in the sketch.
 
 Points that matter when editing code:

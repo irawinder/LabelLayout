@@ -5,8 +5,8 @@
  *
  * 1. Address Data 
  *   
- * Run "python3 export_addresses.py <YEAR>" in the Contacts folder (two levels up).
- * It writes address/<YEAR>/ from FamilyContacts.xlsx:
+ * Run "python3 export_addresses.py <YEAR>" in the "Label Printing" folder (two levels up).
+ * It writes address/<YEAR>/ from Contacts/FamilyContacts.xlsx:
  *
  * winder_family.tsv - is manually typed .. copied from last year; update our home address as necessary
  * foreign.csv       - non-Japanese addresses ("All" tab, Status = Ready)

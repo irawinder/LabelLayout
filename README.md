@@ -16,7 +16,8 @@ Each sheet is saved as a TIFF sized for A4 at 12 dots per mm.
   print resolution.
 - Processing 4 (the IDE). No libraries needed.
 - Python 3 with `openpyxl`, to run `export_addresses.py`, which lives with the
-  contact list (`FamilyContacts.xlsx`) in the parent `Contacts` folder,
+  contact list in the parent folder (`Contacts/Label Printing/`, with
+  `FamilyContacts.xlsx` one level above that, in `Contacts/`),
   outside this repo.
 
 ## Folder layout
@@ -45,15 +46,15 @@ String YEAR = "2026";
 
 ### 2. Add the address files
 
-From the `Contacts` folder (the parent of this repo), run:
+From the parent folder of this repo (`Contacts/Label Printing/`), run:
 
 ```
 python3 export_addresses.py 2026
 ```
 
-It reads the **All** tab of `FamilyContacts.xlsx` (rows with Status `Ready`)
+It reads the **All** tab of `Contacts/FamilyContacts.xlsx` (rows with Status `Ready`)
 and writes `LabelLayout/address/<YEAR>/` with these three files. It also prints
-every line that changed since last year. See `Contacts/README.md` for how the
+every line that changed since last year. See `../README.md` (in `Label Printing`) for how the
 spreadsheet columns map to label lines and for one-year label changes.
 
 The sketch reads columns by position and has no header-row handling: **every
