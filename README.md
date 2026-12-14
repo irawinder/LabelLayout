@@ -72,8 +72,16 @@ UTF-8 encoding and accents that the Excel export can lose.
 
 ### 3. Run
 
-Open `LabelLayout/LabelLayout.pde` in Processing and press Run. The sketch
-does all its work in `setup()` and writes to `LabelLayout/output/<YEAR>/`:
+Open `LabelLayout/LabelLayout.pde` in Processing and press Run, or run it from
+Terminal (after installing `processing-java` once from Tools → Install
+"processing-java"):
+
+```
+processing-java --sketch="$PWD/LabelLayout" --output=/tmp/labellayout-build --force --run
+```
+
+The sketch does all its work in `setup()`, prints `Finished.`, and writes to
+`LabelLayout/output/<YEAR>/`:
 
 - `Winder_Address.tiff`: 27 return-address labels (3 × 9, stock 75227)
 - `Addresses_1.tiff`, `_2`, …: 12 labels per sheet (2 × 6, stock 72212).

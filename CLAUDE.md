@@ -15,19 +15,37 @@ There is no build system, no tests and no linter.
 - Open `LabelLayout/LabelLayout.pde` in the Processing IDE (4.x, installed at
   `/Applications/Processing.app`) and press Run. Everything happens once in
   `setup()`; the window just shows the last sheet drawn.
-- `processing-java` is not on PATH. It can be installed from the IDE
-  (Tools → Install "processing-java"), after which
-  `processing-java --sketch="$PWD/LabelLayout" --run` runs it headless-ish.
+- From the command line: `processing-java` is not on PATH (it can be
+  installed from the IDE, Tools → Install "processing-java"). Without it, the
+  same runner is bundled in the app (Processing 4.0b7, JDK 17.0.2+8). Run from
+  `/Applications/Processing.app/Contents/Java`, putting the absolute path of the
+  sketch folder in `SKETCH`:
+
+  ```
+  ../PlugIns/jdk-17.0.2+8/Contents/Home/bin/java -Djna.nosys=true \
+    -cp "ant-launcher.jar:ant.jar:core.jar:jna.jar:jna-platform.jar:pde.jar:core/library/*:modes/java/mode/*" \
+    processing.mode.java.Commander --sketch="$SKETCH" --output=<scratch build dir> --force --run
+  ```
+
+  It compiles, opens the sketch window briefly, prints `Finished.` and exits 0
+  (a few minutes at most). Use a scratch build dir outside the repo.
 - The sketch folder must stay named `LabelLayout` to match the `.pde` file.
 - Verify changes by running the sketch and looking at the TIFFs in
-  `LabelLayout/output/<YEAR>/`; there is no other check.
+  `LabelLayout/output/<YEAR>/`; there is no other check. To look at a sheet,
+  make a small copy outside the repo (`sips -s format png -Z 900 in.tiff --out
+  /tmp/x.png`), and check print resolution with `sips -g dpiWidth` (should be
+  304.8). The folder is in iCloud Drive, which sometimes leaves a
+  `Addresses_<n> 2.tiff` duplicate at 1 dpi while a sheet is being written;
+  it's junk.
 
 ## Yearly workflow
 
 `README.md` has the full yearly steps: set `String YEAR`, add
 `address/<YEAR>/` inputs, run (sheets go to `output/<YEAR>/`, overwriting
-that year's previous run), print. Keep it up to date when the workflow
-changes.
+that year's previous run), print. `../README.md` (outside the repo) has the
+end-to-end version starting from the spreadsheet. Keep both up to date when
+the workflow changes. A run never deletes sheets, so if it makes fewer
+`Addresses_<n>.tiff` than before, the extra higher-numbered ones are stale.
 
 Address inputs are generated, not hand-made: `../export_addresses.py <YEAR>`
 (in the parent `Contacts` folder, outside this repo) reads the "All" tab of
