@@ -4,8 +4,9 @@ A [Processing](https://processing.org) sketch that lays out printable A4
 mailing-label sheets for the yearly family card mailing. One run produces:
 
 - a sheet of Winder return-address labels
-- recipient sheets for friends outside Japan
-- recipient sheets for friends in Japan (Japanese address order and font)
+- recipient sheets: friends outside Japan first, then friends in Japan
+  (Japanese address order and font), in one continuous run so no sheet is
+  left half empty between the two groups
 
 Each sheet is saved as a TIFF sized for A4 at 12 dots per mm.
 
@@ -75,8 +76,9 @@ Open `LabelLayout/LabelLayout.pde` in Processing and press Run. The sketch
 does all its work in `setup()` and writes to `LabelLayout/output/<YEAR>/`:
 
 - `Winder_Address.tiff`: 27 return-address labels (3 × 9, stock 75227)
-- `Addresses_Foreign_0.tiff`, `_1`, …: 12 labels per sheet (2 × 6, stock 72212)
-- `Addresses_Japan_0.tiff`, `_1`, …: 12 labels per sheet (2 × 6, stock 72212)
+- `Addresses_1.tiff`, `_2`, …: 12 labels per sheet (2 × 6, stock 72212).
+  Foreign labels come first; Japan labels start right after the last one,
+  on the same sheet if there's room. Only the final sheet can have blanks.
 
 Each sheet is saved and then stamped with a print resolution of 304.8 dpi
 (120 pixels per cm) by `sips`, so it prints at exactly 210 × 297 mm with no
@@ -104,9 +106,11 @@ lines in the sketch, run, and print a test page on plain paper.
   columns, sheet margins, label size and gaps in millimetres, plus a name font
   and an address font. Measure a new stock and add another `LabelSheet`.
 - Text position within each label is set by the `translate(...)` and
-  `text(...)` offsets in each of the three passes.
-- Fonts in `data/` are made in Processing with Tools → Create Font. The Japan
-  pass uses `Courier-48.vlw` because it includes the Japanese characters.
+  `text(...)` offsets: the return-address pass in `setup()`, and
+  `drawForeignLabel()` / `drawJapanLabel()` for recipient labels.
+- Fonts in `data/` are made in Processing with Tools → Create Font. Japan
+  labels use `Courier-48.vlw` (`japanFont`) because it includes the Japanese
+  characters.
 - The canvas is `size(2520, 3564)`, which is A4 at `DOTS_PER_MM = 12`. If you
   change the resolution, update `size()` by hand; the print resolution set by
   `saveSheet()` follows `DOTS_PER_MM` automatically.

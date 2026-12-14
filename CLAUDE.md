@@ -7,8 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A single-file Processing (Java) sketch, `LabelLayout/LabelLayout.pde`, that renders
 printable A4 mailing-label sheets as TIFF images for the yearly family card
 mailing: a sheet of our own return-address labels, plus recipient sheets for
-friends abroad and friends in Japan. There is no build system, no tests and no
-linter.
+friends abroad and friends in Japan (one continuous run, foreign first).
+There is no build system, no tests and no linter.
 
 ## Running
 
@@ -51,23 +51,26 @@ Points that matter when editing code:
   label size, gaps, two `PFont`s) and converts mm to dots. Two stocks are
   configured, named after their product numbers:
   - `sheet_75227`: 3 × 9 small labels, used for the return-address sheet.
-  - `sheet_72212`: 2 × 6 larger labels, used for both recipient runs.
-- `setup()` runs three passes, each the same pattern: white background,
+  - `sheet_72212`: 2 × 6 larger labels, used for the recipient labels.
+- `setup()` runs two passes, each the same pattern: white background,
   translate to the sheet margin, loop columns then rows (so labels fill
   column-major, top to bottom), translate into each label cell, draw text,
   then `saveSheet()` one TIFF per page (`save()` plus a `sips` call that
   stamps `DOTS_PER_MM * 25.4` dpi; without it the TIFF is 1 dpi and prints at
-  the wrong scale, which is why this is macOS-only). The foreign and Japan
-  passes loop pages with `addressCounter`/`sheetCounter` until the table is
-  exhausted.
+  the wrong scale, which is why this is macOS-only). The recipient
+  pass treats foreign then Japan rows as one sequence (`addressCounter` runs
+  over both; rows past `foreignCount` are Japan) so Japan labels continue on
+  the last foreign sheet. Each cell calls `drawForeignLabel()` or
+  `drawJapanLabel()`, which set their own font and offsets. Sheets are saved
+  as `Addresses_<n>.tiff`, numbered from 1.
 - Column order is positional (`getString(row, index)`), so it is coupled to
   the spreadsheet export:
   - family: name1, name2, building, street, city, country
   - foreign: name1, name2, street, city, country
   - japan: postcode, address, building, name1, name2
 - Fonts are pre-built `.vlw` files in `LabelLayout/data/` (made with
-  Tools → Create Font). HannotateSC is used for Latin-script labels; the Japan
-  pass swaps both fonts to `Courier-48.vlw`, which is the one containing the
+  Tools → Create Font). HannotateSC is used for Latin-script labels; Japan
+  labels use `japanFont` (`Courier-48.vlw`), which is the one containing the
   Japanese glyphs (hence its ~93 MB size). A new size or font needs a new
   `.vlw` generated in the IDE.
 - Commented-out `rect()` blocks draw label borders; uncomment them to check

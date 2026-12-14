@@ -15,6 +15,8 @@
  * 2. Run & Process
  * 
  * - New sheets are saved in the "output/<YEAR>" folder. These are overwritten each time.
+ * - Recipient labels run continuously: foreign addresses first, then Japan
+ *   addresses, so the two never leave half-empty sheets (Addresses_1.tiff, ...).
  * - Each sheet's print resolution is set automatically with macOS "sips" (120 dots per cm),
  *   so it prints at exactly 210mm x 297mm. No Photoshop step needed.
  *
@@ -33,6 +35,9 @@ float A4_H_MM = 297;
 LabelSheet sheet_72212, sheet_75227;
 
 Table familyAddress, japanAddresses, foreignAddresses;
+
+// Font with Japanese characters, used for every part of a Japan label
+PFont japanFont;
 
 void setup() {
   
@@ -59,6 +64,8 @@ void setup() {
   sheet_72212.LABEL_GAP_H_MM = 0;
   sheet_72212.nameFont = loadFont("HannotateSC-W5-60.vlw");
   sheet_72212.addressFont = loadFont("HannotateSC-W5-48.vlw");
+  
+  japanFont = loadFont("Courier-48.vlw");
   
   familyAddress = loadTable("address/" + YEAR + "/winder_family.tsv");
   foreignAddresses = loadTable("address/" + YEAR + "/foreign.csv");
@@ -123,17 +130,21 @@ void setup() {
   popMatrix();
   
   
+  /** ----------------------------------
+   * Generate recipient labels: foreign addresses first, then Japan addresses,
+   * on one continuous run of sheets so no labels are wasted between the two.
+   * Each label is drawn in its own format (Latin layout vs. Japanese layout).
+   */
+  
   sheet = sheet_72212;
   
-  /** ----------------------------------
-   * Generate for US Addresses
-   */
-  
-  int sheetCounter = 0;
+  int foreignCount = foreignAddresses.getRowCount();
+  int totalCount = foreignCount + japanAddresses.getRowCount();
+  int perSheet = sheet.ROWS * sheet.COLS;
+  int sheetCount = ceil(totalCount / (float) perSheet);
   int addressCounter = 0;
-  boolean finished = false;
   
-  while(!finished) {
+  for (int sheetCounter = 0; sheetCounter < sheetCount; sheetCounter++) {
     
     // White Background
     background(255);
@@ -141,134 +152,77 @@ void setup() {
     pushMatrix();
     translate((int)sheet.marginW(), sheet.marginH());
     
+    // Fill down each column, then across
     for (int u=0; u<sheet.COLS; u++) {
       for (int v=0; v<sheet.ROWS; v++) {
         
-        if (addressCounter < foreignAddresses.getRowCount()) {
+        if (addressCounter >= totalCount) break;
         
-          pushMatrix();
-          int dU = (int)(u*(sheet.labelW() + sheet.gapW()));
-          int dV = (int)(v*(sheet.labelH() + sheet.gapH()));
-          translate(dU, dV);
-          
-          // Border
-          //stroke(200); noFill();
-          //rect(0, 0, sheet.labelW(), sheet.labelH());
-          
-          translate((int) sheet.labelMargin(0.1), (int) sheet.labelMargin(0.1));
-          
-          // Address
-          String name1 = foreignAddresses.getString(addressCounter, 0);
-          String name2 = foreignAddresses.getString(addressCounter, 1);
-          String street = foreignAddresses.getString(addressCounter, 2);
-          String city = foreignAddresses.getString(addressCounter, 3);
-          String country = foreignAddresses.getString(addressCounter, 4);
+        pushMatrix();
+        int dU = (int)(u*(sheet.labelW() + sheet.gapW()));
+        int dV = (int)(v*(sheet.labelH() + sheet.gapH()));
+        translate(dU, dV);
+        
+        // Border
+        //stroke(200); noFill();
+        //rect(0, 0, sheet.labelW(), sheet.labelH());
+        
+        fill(0); noStroke();
+        
+        if (addressCounter < foreignCount) {
+          drawForeignLabel(sheet, addressCounter);
+        } else {
+          drawJapanLabel(sheet, addressCounter - foreignCount);
+        }
+        addressCounter++;
+        
+        popMatrix();
+      }
+    }
+    
+    saveSheet("output/" + YEAR + "/Addresses_" + (sheetCounter + 1) + ".tiff");
+    popMatrix();
+  }
+}
 
-          addressCounter++;
-          
-          fill(0); noStroke();
-          
-          textFont(sheet.nameFont);
-          text(name1 + "\n" + name2, 0, 0);
-          
-          textFont(sheet.addressFont);
-          text(street + "\n" + city + "\n" + country, 0, DOTS_PER_MM * 15);
-          
-          popMatrix();
-          
-        } else {
-          
-            finished = true;
-        }
-      }
-    }
-    
-    saveSheet("output/" + YEAR + "/Addresses_Foreign_" + sheetCounter + ".tiff");
-    sheetCounter++;
-    popMatrix();
-    
-    if (addressCounter >= foreignAddresses.getRowCount()) {
-      finished = true;
-    }
-  }
+/**
+ * One foreign (Latin-script) label, drawn at the current label's top-left corner.
+ */
+void drawForeignLabel(LabelSheet sheet, int row) {
+  String name1 = foreignAddresses.getString(row, 0);
+  String name2 = foreignAddresses.getString(row, 1);
+  String street = foreignAddresses.getString(row, 2);
+  String city = foreignAddresses.getString(row, 3);
+  String country = foreignAddresses.getString(row, 4);
   
-  /** ----------------------------------
-   * Generate for Japan Addresses
-   */
+  translate((int) sheet.labelMargin(0.1), (int) sheet.labelMargin(0.1));
   
-  // Change to font w/ Japanese characters
-  sheet.addressFont = loadFont("Courier-48.vlw");
-  sheet.nameFont = loadFont("Courier-48.vlw");
+  textFont(sheet.nameFont);
+  text(name1 + "\n" + name2, 0, 0);
   
-  sheetCounter = 0;
-  addressCounter = 0;
-  finished = false;
+  textFont(sheet.addressFont);
+  text(street + "\n" + city + "\n" + country, 0, DOTS_PER_MM * 15);
+}
+
+/**
+ * One Japan label (postcode, address, building, names), drawn at the current
+ * label's top-left corner in the font that has Japanese characters.
+ */
+void drawJapanLabel(LabelSheet sheet, int row) {
+  String postcode = japanAddresses.getString(row, 0);
+  String address = japanAddresses.getString(row, 1);
+  String building = japanAddresses.getString(row, 2);
+  String name1 = japanAddresses.getString(row, 3);
+  String name2 = japanAddresses.getString(row, 4);
   
-  while(!finished) {
-    
-    // White Background
-    background(255);
-    
-    pushMatrix();
-    translate((int)sheet.marginW(), sheet.marginH());
-    
-    for (int u=0; u<sheet.COLS; u++) {
-      for (int v=0; v<sheet.ROWS; v++) {
-        
-        if (addressCounter < japanAddresses.getRowCount()) {
-          
-          // Address
-          String postcode = japanAddresses.getString(addressCounter, 0);
-          String address = japanAddresses.getString(addressCounter, 1);
-          String building = japanAddresses.getString(addressCounter, 2);
-          String name1 = japanAddresses.getString(addressCounter, 3);
-          String name2 = japanAddresses.getString(addressCounter, 4);
-          
-          pushMatrix();
-          int dU = (int)(u*(sheet.labelW() + sheet.gapW()));
-          int dV = (int)(v*(sheet.labelH() + sheet.gapH()));
-          translate(dU, dV);
-          
-          // Border
-          //stroke(200); noFill();
-          //rect(0, 0, sheet.labelW(), sheet.labelH());
-          
-          boolean vAdjust = !name2.equals("");
-          float ratio = 0.1;
-          if (vAdjust) ratio = 0.08;
-            
-          translate((int) sheet.labelMargin(ratio), (int) sheet.labelMargin(ratio));
-          
-          addressCounter++;
-          
-          fill(0); noStroke();
-          
-          textFont(sheet.addressFont);
-          text(postcode, 0, 0);
-          
-          textFont(sheet.addressFont);
-          text(address + "\n" + building, DOTS_PER_MM * 4, DOTS_PER_MM * 10);
-          
-          textFont(sheet.nameFont);
-          text(name1 + "\n" + name2, DOTS_PER_MM * 4, DOTS_PER_MM * 22);
-          
-          popMatrix();
-          
-        } else {
-          
-            finished = true;
-        }
-      }
-    }
-    
-    saveSheet("output/" + YEAR + "/Addresses_Japan_" + sheetCounter + ".tiff");
-    sheetCounter++;
-    popMatrix();
-    
-    if (addressCounter >= japanAddresses.getRowCount()) {
-      finished = true;
-    }
-  }
+  // Two name lines: start a little higher so everything fits
+  float ratio = name2.equals("") ? 0.1 : 0.08;
+  translate((int) sheet.labelMargin(ratio), (int) sheet.labelMargin(ratio));
+  
+  textFont(japanFont);
+  text(postcode, 0, 0);
+  text(address + "\n" + building, DOTS_PER_MM * 4, DOTS_PER_MM * 10);
+  text(name1 + "\n" + name2, DOTS_PER_MM * 4, DOTS_PER_MM * 22);
 }
 
 /**
